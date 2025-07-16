@@ -5,7 +5,7 @@ description = ""
 authors = [{ name = "Felipe Spychalski", email = "felipe@fspy.net" }]
 readme = "README.md"
 requires-python = ">=3.13"
-dependencies = ["pyside6 (>=6.9.1,<7.0.0); python_version >= '3.13,<3.14'"]
+dependencies = ["pyside6 (>=6.9.1,<7.0.0); python_version >= '3.13,<3.14'", "simpleaudio (>=1.0.4,<2.0.0)"]
 
 
 [build-system]

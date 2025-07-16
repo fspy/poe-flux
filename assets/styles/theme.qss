@@ -1,0 +1,114 @@
+/* General Window and Background */
+QMainWindow, QWidget {
+    background-color: #1a1a1a; /* Dark background */
+    color: #e0e0e0; /* Light text color */
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+}
+
+/* Scroll Area */
+QScrollArea {
+    border: none; /* No border for the scroll area itself */
+}
+
+QScrollArea > QWidget {
+    background-color: transparent; /* Transparent background for the content widget */
+}
+
+/* Scroll Bar Styling */
+QScrollBar:vertical {
+    border: none;
+    background: #333333; /* Darker scrollbar background */
+    width: 10px;
+    margin: 0px 0px 0px 0px;
+}
+QScrollBar::handle:vertical {
+    background: #555555; /* Handle color */
+    min-height: 20px;
+    border-radius: 5px;
+}
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+    border: none;
+    background: none;
+}
+QScrollBar::up-arrow:vertical, QScrollBar::down-arrow:vertical {
+    background: none;
+}
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
+    background: none;
+}
+
+/* TradeWidget (Individual Trade Item) */
+TradeWidget { /* Target by class name directly */
+    background-color: #222222; /* Slightly lighter than window background */
+    border: 1px solid #3a3a3a; /* Subtle border for separation */
+    border-radius: 5px;
+    padding: 10px;
+    margin: 5px 0px; /* Vertical margin for separation, no horizontal margin */
+}
+
+/* Labels within TradeWidget */
+TradeWidget QLabel {
+    color: #e0e0e0; /* Default text color */
+}
+
+TradeWidget QLabel#item_name_label { /* Targeting by objectName, if set */
+    font-size: 16px;
+    font-weight: bold;
+    color: #f0f0f0;
+}
+
+TradeWidget QLabel#price_label {
+    font-size: 18px;
+    font-weight: bold;
+    color: #F0A30A; /* Gold/Orange color for price */
+}
+
+TradeWidget QLabel#status_label {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+TradeWidget QLabel#timestamp_label {
+    font-size: 14px;
+    font-weight: bold;
+    color: #cccccc;
+}
+
+TradeWidget QLabel[text*="Waiting for invite"] { color: #66CCFF; } /* Blue */
+TradeWidget QLabel[text*="Ready to trade"] { color: #66FF66; } /* Green */
+TradeWidget QLabel[text*="On Hold"] { color: #FFCC00; } /* Yellow/Orange */
+TradeWidget QLabel[text*="Trade accepted"] { color: #66FF66; } /* Green */
+
+
+/* Buttons within TradeWidget */
+TradeWidget QPushButton {
+    background-color: #444444;
+    color: #EEEEEE;
+    border: 1px solid #555555;
+    border-radius: 4px;
+    padding: 5px 10px;
+    min-width: 80px; /* Ensure consistent button size */
+}
+
+TradeWidget QPushButton:hover {
+    background-color: #555555;
+    border-color: #777777;
+}
+
+TradeWidget QPushButton:pressed {
+    background-color: #333333;
+}
+
+/* Status Bar */
+QStatusBar {
+    background-color: #222222;
+    color: #b0b0b0;
+    font-size: 12px;
+    padding: 3px;
+    border-top: 1px solid #333333;
+}
+
+QStatusBar QLabel {
+    padding: 0px 5px; /* Padding for status messages */
+}
