@@ -1,3 +1,5 @@
+import subprocess
+import time
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QScrollArea, QVBoxLayout, QWidget
 
@@ -8,6 +10,7 @@ from poe_flux.ui.trade_widget import TradeWidget
 
 class TradeListWidget(QWidget):
     trades_updated = Signal()
+    status_message = Signal(str, int)
 
     def __init__(self, parent: QWidget):
         super().__init__(parent)
@@ -19,7 +22,6 @@ class TradeListWidget(QWidget):
 
         self.scroll_area = QScrollArea()
         self.scroll_area.setWidgetResizable(True)
-
         self.scroll_area_content = QWidget()
         self.scroll_area_layout = QVBoxLayout(self.scroll_area_content)
         self.scroll_area_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
@@ -69,7 +71,7 @@ class TradeListWidget(QWidget):
 
             if trade_id in self.trade_widgets:
                 trade_widget = self.trade_widgets[trade_id]
-                trade_widget.update_status(new_status)  # Pass enum to TradeWidget
+                trade_widget.update_status(new_status)
                 print(f"Updated status for trade {trade_id} to: {new_status.value}")
             else:
                 print(
@@ -80,6 +82,94 @@ class TradeListWidget(QWidget):
 
     def get_trade_obj(self, trade_id: str) -> Trade | None:
         return self.trades.get(trade_id)
+
+    def _send_command_to_poe(self, command: str):
+        poe_window_class = "steam_app_238960"
+        try:
+            window_id_result = subprocess.run(
+                ["xdotool", "search", "--class", poe_window_class],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+            window_id = (
+                window_id_result.stdout.strip().splitlines()[-1]
+                if window_id_result.stdout.strip()
+                else None
+            )
+
+            if not window_id:
+                window_id_result = subprocess.run(
+                    ["xdotool", "search", "--name", "Path of Exile"],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+
+                window_id = (
+                    window_id_result.stdout.strip().splitlines()[-1]
+                    if window_id_result.stdout.strip()
+                    else None
+                )
+
+            if not window_id:
+                self.status_message.emit("PoE window not found.", 5000)
+                print("No Path of Exile window found.")
+                return False
+
+            print(f"DEBUG: Found PoE window ID: {window_id}")
+
+            _ = subprocess.run(["xdotool", "windowactivate", window_id], check=True)
+            time.sleep(0.3)
+
+            _ = subprocess.run(
+                ["xdotool", "key", "--window", window_id, "Return"], check=True
+            )
+            # time.sleep(0.05)
+
+            _ = subprocess.run(
+                [
+                    "xdotool",
+                    "type",
+                    "--window",
+                    window_id,
+                    "--clearmodifiers",
+                    "--delay",
+                    "0",
+                    command,
+                ],
+                check=True,
+            )
+            # time.sleep(0.05)
+
+            _ = subprocess.run(
+                ["xdotool", "key", "--window", window_id, "Return"], check=True
+            )
+
+            self.status_message.emit(
+                f"Command '{command}' sent to PoE via xdotool.", 3000
+            )
+            return True
+
+        except subprocess.CalledProcessError as e:
+            self.status_message.emit(
+                f"xdotool error: {e}. Is xdotool installed correctly?", 5000
+            )
+            print(f"Error with xdotool: {e}. Command: {e.cmd}, Output: {e.stderr}")
+            return False
+        except FileNotFoundError:
+            self.status_message.emit("xdotool not found. Please install it.", 5000)
+            print(
+                "Error: xdotool not found. Please install it (`sudo apt install xdotool` or equivalent)."
+            )
+            return False
+        except Exception as e:
+            self.status_message.emit(
+                f"An unexpected error occurred with xdotool: {e}", 5000
+            )
+            print(f"An unexpected error occurred with xdotool: {e}")
+            return False
 
     def handle_hold_trade(self, trade_id: str):
         trade = self.get_trade_obj(trade_id)
@@ -92,18 +182,26 @@ class TradeListWidget(QWidget):
                 self.update_trade_status(trade_id, TradeStatus.ON_HOLD)
 
     def handle_invite_trade(self, trade_id: str):
-        print(f"Inviting trade: {trade_id}")
         trade = self.get_trade_obj(trade_id)
         if trade:
-            print(f"Simulating command: /invite {trade.buyer_name}")
-            self.update_trade_status(trade_id, TradeStatus.INVITE_SENT)
+            command = f"== /invite {trade.buyer_name}"
+            if self._send_command_to_poe(command):
+                self.update_trade_status(trade_id, TradeStatus.INVITE_SENT)
+            else:
+                self.status_message.emit(
+                    f"Failed to send invite command for {trade.buyer_name}", 5000
+                )
 
     def handle_initiate_trade(self, trade_id: str):
-        print(f"Initiating trade: {trade_id}")
         trade = self.get_trade_obj(trade_id)
         if trade:
-            print(f"Simulating command: /tradewith {trade.buyer_name}")
-            self.update_trade_status(trade_id, TradeStatus.TRADE_INITIATED)
+            command = f"== /tradewith {trade.buyer_name}"
+            if self._send_command_to_poe(command):
+                self.update_trade_status(trade_id, TradeStatus.TRADE_INITIATED)
+            else:
+                self.status_message.emit(
+                    f"Failed to send trade command for {trade.buyer_name}", 5000
+                )
 
     def handle_ignore_trade(self, trade_id: str):
         print(f"Ignoring trade: {trade_id}")

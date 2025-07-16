@@ -20,7 +20,8 @@ class MainWindow(QMainWindow):
         self.app_config = app_config
 
         self.setWindowTitle("PoE Flux")
-        self.setGeometry(100, 100, 400, 600)
+        self.setGeometry(100, 100, 320, 650)
+        self.setMinimumHeight(300)
 
         try:
             with open("assets/styles/theme.qss", "r") as f:
@@ -29,18 +30,19 @@ class MainWindow(QMainWindow):
             print("[Warning] Theme stylesheet not found. Using default styles.")
 
         central_widget = QWidget()
+        central_widget.setObjectName("centralWidget")
         self.setCentralWidget(central_widget)
         main_layout = QVBoxLayout(central_widget)
+        main_layout.setContentsMargins(0, 0, 0, 0)
+        main_layout.setSpacing(0)
 
         self.status_bar = QStatusBar()
         self.setStatusBar(self.status_bar)
         self.status_bar.showMessage("Initializing...", 3000)
 
         self.waiting_label = QLabel("Waiting for trades...")
+        self.waiting_label.setObjectName("waitingLabel")
         self.waiting_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.waiting_label.setStyleSheet(
-            "font-size: 18px; color: #AAA; margin-top: 50px;"
-        )
         main_layout.addWidget(self.waiting_label)
 
         self.trades_list_widget = TradeListWidget(self)
@@ -52,6 +54,7 @@ class MainWindow(QMainWindow):
         _ = self.trades_list_widget.trades_updated.connect(
             self._update_waiting_message_visibility
         )
+        _ = self.trades_list_widget.status_message.connect(self.update_status_bar)
 
         self.log_reader = PoELogReader(self.app_config, self._get_active_buyers, self)
 

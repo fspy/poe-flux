@@ -37,6 +37,7 @@ class TradeWidget(QFrame):
         self.exalted_icon = QPixmap("assets/icons/exalted.png")
 
         self.init_ui()
+        self.update_status(self._trade_obj.status)
 
     @property
     def trade_data(self) -> Trade:
@@ -63,28 +64,24 @@ class TradeWidget(QFrame):
     def init_ui(self):
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(10, 10, 10, 10)
-        main_layout.setSpacing(5)
+        main_layout.setSpacing(4)
 
         trade_obj = self._trade_obj
 
         top_row_layout = QHBoxLayout()
-        self.item_name_label = QLabel(
-            f"<b style='font-size: 16px; color: #EEEEEE;'>{trade_obj.item_name}</b>"
-        )
+        self.item_name_label = QLabel(f"{trade_obj.item_name}")
         self.item_name_label.setAlignment(
             Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
         )
 
         price_and_currency_widget = QWidget()
-
-        price_currency_layout = QHBoxLayout()
+        price_currency_layout = QHBoxLayout(price_and_currency_widget)
         price_currency_layout.setContentsMargins(0, 0, 0, 0)
         price_currency_layout.setSpacing(2)
 
-        self.price_label = QLabel(
-            f"<b style='font-size: 18px; color: #F0A30A;'>{trade_obj.price}</b>"
-        )
-        self.price_label.setAlignment(
+        price_label = QLabel(f"{trade_obj.price}")
+        price_label.setObjectName("price_label")
+        price_label.setAlignment(
             Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
         )
 
@@ -95,7 +92,7 @@ class TradeWidget(QFrame):
             Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
         )
 
-        price_currency_layout.addWidget(self.price_label)
+        price_currency_layout.addWidget(price_label)
         price_currency_layout.addWidget(currency_icon_label)
         price_currency_layout.addStretch(1)
 
@@ -107,9 +104,7 @@ class TradeWidget(QFrame):
 
         middle_row_layout = QHBoxLayout()
         self.buyer_name_label = QLabel(f"{trade_obj.buyer_name}")
-        self.stash_tab_label = QLabel(
-            f"<i style='color: #AAAAAA;'>{trade_obj.stash_tab}</i>"
-        )
+        self.stash_tab_label = QLabel(f"{trade_obj.stash_tab}")
         self.stash_tab_label.setAlignment(
             Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
         )
@@ -119,16 +114,14 @@ class TradeWidget(QFrame):
         main_layout.addLayout(middle_row_layout)
 
         status_timestamp_layout = QHBoxLayout()
-        self.status_label = QLabel(
-            f"Status: <b style='color: #66CCFF;'>{trade_obj.status.value}</b>"
-        )
+        self.status_label = QLabel(f"Status: {trade_obj.status.value}")
 
         elapsed_seconds = int((datetime.now() - trade_obj.start_time).total_seconds())
         minutes = elapsed_seconds // 60
         seconds = elapsed_seconds % 60
         initial_time_str = f"{minutes}m {seconds}s" if minutes > 0 else f"{seconds}s"
 
-        self.timestamp_label = QLabel(f"<b>{initial_time_str}</b>")
+        self.timestamp_label = QLabel(f"{initial_time_str}")
         self.timestamp_label.setAlignment(
             Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
         )

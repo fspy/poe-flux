@@ -1,29 +1,35 @@
 /* General Window and Background */
 QMainWindow, QWidget {
-    background-color: #1a1a1a; /* Dark background */
-    color: #e0e0e0; /* Light text color */
+    background-color: #1a1a1a; /* Dark background for overall app */
+    color: #e0e0e0; /* Light text color by default */
     font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
     font-size: 14px;
+}
+
+/* Specific background for the central widget to ensure consistency */
+#centralWidget { /* Target the central widget by objectName */
+    background-color: #1a1a1a;
 }
 
 /* Scroll Area */
 QScrollArea {
     border: none; /* No border for the scroll area itself */
+    background-color: transparent; /* Inherit background from parent */
 }
 
-QScrollArea > QWidget {
+QScrollArea > QWidget { /* The widget inside the scroll area */
     background-color: transparent; /* Transparent background for the content widget */
 }
 
 /* Scroll Bar Styling */
 QScrollBar:vertical {
     border: none;
-    background: #333333; /* Darker scrollbar background */
+    background: #252525; /* Darker scrollbar background */
     width: 10px;
     margin: 0px 0px 0px 0px;
 }
 QScrollBar::handle:vertical {
-    background: #555555; /* Handle color */
+    background: #404040; /* Handle color */
     min-height: 20px;
     border-radius: 5px;
 }
@@ -40,65 +46,79 @@ QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
 
 /* TradeWidget (Individual Trade Item) */
 TradeWidget { /* Target by class name directly */
-    background-color: #222222; /* Slightly lighter than window background */
-    border: 1px solid #3a3a3a; /* Subtle border for separation */
+    background-color: #2a2a2a; /* Slightly lighter than window background for trade items */
+    border: 1px solid #4a4a4a; /* Subtle border for separation */
     border-radius: 5px;
-    padding: 10px;
-    margin: 5px 0px; /* Vertical margin for separation, no horizontal margin */
+    padding: 8px; /* Slightly reduced padding */
+    margin: 4px 5px; /* Vertical margin for separation, small horizontal margin for inner gap */
 }
 
-/* Labels within TradeWidget */
+/* Ensure all QLabels within TradeWidget have transparent background */
 TradeWidget QLabel {
+    background-color: transparent;
     color: #e0e0e0; /* Default text color */
 }
 
-TradeWidget QLabel#item_name_label { /* Targeting by objectName, if set */
-    font-size: 16px;
+TradeWidget QLabel#item_name_label { /* Targeting by objectName */
+    font-size: 15px; /* Slightly smaller font */
     font-weight: bold;
     color: #f0f0f0;
 }
 
 TradeWidget QLabel#price_label {
-    font-size: 18px;
+    font-size: 16px; /* Slightly smaller font */
     font-weight: bold;
     color: #F0A30A; /* Gold/Orange color for price */
 }
 
 TradeWidget QLabel#status_label {
-    font-size: 14px;
+    font-size: 13px; /* Smaller status font */
     font-weight: bold;
 }
 
 TradeWidget QLabel#timestamp_label {
-    font-size: 14px;
+    font-size: 13px; /* Smaller timestamp font */
     font-weight: bold;
     color: #cccccc;
 }
 
+/* Status colors using attribute selectors for the QLabel's text content */
 TradeWidget QLabel[text*="Waiting for invite"] { color: #66CCFF; } /* Blue */
-TradeWidget QLabel[text*="Ready to trade"] { color: #66FF66; } /* Green */
+TradeWidget QLabel[text*="Invited"] { color: #FFCC00; } /* Yellow/Orange */
+TradeWidget QLabel[text*="Joined hideout"] { color: #66FF66; } /* Green */
+TradeWidget QLabel[text*="Trade initiated"] { color: #FFAA00; } /* Darker Orange */
+TradeWidget QLabel[text*="Trade accepted"] { color: #00FF00; } /* Bright Green */
 TradeWidget QLabel[text*="On Hold"] { color: #FFCC00; } /* Yellow/Orange */
-TradeWidget QLabel[text*="Trade accepted"] { color: #66FF66; } /* Green */
+TradeWidget QLabel[text*="Completed"] { color: #00FF00; } /* Green */
+TradeWidget QLabel[text*="Cancelled"] { color: #FF3333; } /* Red */
 
 
 /* Buttons within TradeWidget */
 TradeWidget QPushButton {
-    background-color: #444444;
+    background-color: #3b3b3b; /* Darker button background */
     color: #EEEEEE;
-    border: 1px solid #555555;
+    border: 1px solid #5a5a5a; /* Slightly darker border */
     border-radius: 4px;
-    padding: 5px 10px;
-    min-width: 80px; /* Ensure consistent button size */
+    padding: 4px 8px; /* Reduced padding */
+    min-width: 60px; /* Reduced min-width for narrower window */
+    font-size: 13px; /* Smaller button font */
 }
 
 TradeWidget QPushButton:hover {
-    background-color: #555555;
-    border-color: #777777;
+    background-color: #4f4f4f;
+    border-color: #707070;
 }
 
 TradeWidget QPushButton:pressed {
-    background-color: #333333;
+    background-color: #2f2f2f;
 }
+
+TradeWidget QPushButton:disabled {
+    background-color: #252525;
+    color: #888888;
+    border-color: #333333;
+}
+
 
 /* Status Bar */
 QStatusBar {
@@ -110,5 +130,13 @@ QStatusBar {
 }
 
 QStatusBar QLabel {
-    padding: 0px 5px; /* Padding for status messages */
+    padding: 0px 5px;
+}
+
+/* "Waiting for messages..." Label */
+#waitingLabel { /* Target by objectName */
+    font-size: 18px; 
+    color: #AAAAAA; 
+    margin-top: 50px;
+    background-color: transparent; /* Ensure it's transparent */
 }
