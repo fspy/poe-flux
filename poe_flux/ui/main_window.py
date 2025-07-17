@@ -54,9 +54,7 @@ class MainWindow(QMainWindow):
         self.waiting_label.show()
         self.trades_list_widget.hide()
 
-        _ = self.trades_list_widget.trades_updated.connect(
-            self._update_waiting_message_visibility
-        )
+        _ = self.trades_list_widget.trades_updated.connect(self._update_waiting_message_visibility)
         _ = self.trades_list_widget.status_message.connect(self.update_status_bar)
 
         self.log_reader = PoELogReader(self.app_config, self._get_active_buyers, self)
@@ -75,8 +73,8 @@ class MainWindow(QMainWindow):
     def _get_active_buyers(self) -> set[str]:
         return {
             trade.buyer_name
-            for trade in self.trades_list_widget.trades.values()
-            if trade.status not in {TradeStatus.COMPLETED, TradeStatus.CANCELLED}
+            for trade in self.trades_list_widget.trade_objects.values()
+            if trade.status != TradeStatus.COMPLETED
         }
 
     def handle_new_trade(self, trade_obj: Trade):
@@ -91,14 +89,9 @@ class MainWindow(QMainWindow):
             match = re.search(PLAYER_JOINED_AREA_PATTERN, log_event.raw_line)
             if match:
                 player_name = match.group("player_name").strip()
-                for trade_id, trade in self.trades_list_widget.trades.items():
-                    if (
-                        trade.buyer_name == player_name
-                        and trade.status == TradeStatus.INVITE_SENT
-                    ):
-                        self.trades_list_widget.update_trade_status(
-                            trade_id, TradeStatus.JOINED_AREA
-                        )
+                for trade_id, trade in self.trades_list_widget.trade_objects.items():
+                    if trade.buyer_name == player_name and trade.status == TradeStatus.INVITE_SENT:
+                        self.trades_list_widget.update_trade_status(trade_id, TradeStatus.JOINED_AREA)
                         self.status_bar.showMessage(
                             f"{player_name} joined the area, ready to trade for invite.",
                             5000,
@@ -107,23 +100,18 @@ class MainWindow(QMainWindow):
         elif log_event.event_type == LogEventType.TRADE_ACCEPTED:
             target_trade_id = None
             latest_timestamp = datetime.datetime.min
-            for trade_id, trade in self.trades_list_widget.trades.items():
+            for trade_id, trade in self.trades_list_widget.trade_objects.items():
                 if (
-                    trade.status
-                    in {TradeStatus.TRADE_INITIATED, TradeStatus.JOINED_AREA}
+                    trade.status in {TradeStatus.TRADE_INITIATED, TradeStatus.JOINED_AREA}
                     and trade.start_time > latest_timestamp
                 ):
                     target_trade_id = trade_id
                     latest_timestamp = trade.start_time
 
             if target_trade_id:
-                self.trades_list_widget.update_trade_status(
-                    target_trade_id, TradeStatus.TRADE_ACCEPTED
-                )
+                self.trades_list_widget.update_trade_status(target_trade_id, TradeStatus.TRADE_ACCEPTED)
                 self.status_bar.showMessage("Trade accepted!", 5000)
-                QTimer.singleShot(
-                    5000, lambda: self.trades_list_widget.remove_trade(target_trade_id)
-                )
+                QTimer.singleShot(5000, lambda: self.trades_list_widget.remove_trade(target_trade_id))
             else:
                 self.status_bar.showMessage(
                     "Trade accepted log detected, but no matching active trade found.",

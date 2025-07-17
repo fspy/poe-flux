@@ -9,7 +9,6 @@ QMainWindow, QWidget {
     background-color: #1a1a1a;
 }
 
-
 QScrollArea {
     border: none;
     background-color: transparent;
@@ -18,7 +17,6 @@ QScrollArea {
 QScrollArea > QWidget {
     background-color: transparent;
 }
-
 
 QScrollBar:vertical {
     border: none;
@@ -42,7 +40,6 @@ QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
     background: none;
 }
 
-
 TradeWidget {
     background-color: #2a2a2a;
     border: 1px solid #4a4a4a;
@@ -50,7 +47,6 @@ TradeWidget {
     padding: 8px;
     margin: 4px 5px;
 }
-
 
 TradeWidget QLabel {
     background-color: transparent;
@@ -84,17 +80,14 @@ TradeWidget QLabel#timestamp_label {
     color: #cccccc;
 }
 
-
 TradeWidget QLabel[text*="Waiting for invite"] { color: #66CCFF; }
 TradeWidget QLabel[text*="Invited"] { color: #FFCC00; }
 TradeWidget QLabel[text*="Joined hideout"] { color: #66FF66; }
 TradeWidget QLabel[text*="Trade initiated"] { color: #FFAA00; }
 TradeWidget QLabel[text*="Trade accepted"] { color: #00FF00; }
-TradeWidget QLabel[text*="On Hold"] { color: #FFCC00; }
+TradeWidget QLabel[text*="Busy"] { color: #FFCC00; }
 TradeWidget QLabel[text*="Completed"] { color: #00FF00; }
-TradeWidget QLabel[text*="Cancelled"] { color: #FF3333; }
-
-
+TradeWidget QLabel[text*="Dismissed"] { color: #FF3333; }
 
 TradeWidget QPushButton {
     background-color: #3b3b3b;
@@ -121,8 +114,6 @@ TradeWidget QPushButton:disabled {
     border-color: #333333;
 }
 
-
-
 QStatusBar {
     background-color: #222222;
     color: #b0b0b0;
@@ -134,7 +125,6 @@ QStatusBar {
 QStatusBar QLabel {
     padding: 0px 5px;
 }
-
 
 #waitingLabel {
     font-size: 18px;

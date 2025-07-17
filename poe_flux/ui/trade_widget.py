@@ -20,8 +20,8 @@ class TradeWidget(QFrame):
     hold_trade = Signal(str)
     invite_trade = Signal(str)
     initiate_trade = Signal(str)
-    ignore_trade = Signal(str)
-    complete_trade = Signal(str)
+    dismiss_trade = Signal(str)
+    finalize_trade = Signal(str)
 
     _trade_obj: Trade
 
@@ -74,9 +74,7 @@ class TradeWidget(QFrame):
 
         self.item_name_label = QLabel(f"{trade_obj.item_name}")
         self.item_name_label.setObjectName("item_name_label")
-        self.item_name_label.setAlignment(
-            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
-        )
+        self.item_name_label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
 
         price_and_currency_widget = QWidget()
         price_and_currency_widget.setObjectName("price_and_currency_widget")
@@ -86,16 +84,12 @@ class TradeWidget(QFrame):
 
         price_label = QLabel(f"<b>{trade_obj.price}</b>")
         price_label.setObjectName("price_label")
-        price_label.setAlignment(
-            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
-        )
+        price_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
 
         currency_icon_label = QLabel()
         icon_pixmap = self.get_currency_icon(trade_obj.currency, size=24)
         currency_icon_label.setPixmap(icon_pixmap)
-        currency_icon_label.setAlignment(
-            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
-        )
+        currency_icon_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
 
         price_currency_layout.addWidget(price_label)
         price_currency_layout.addWidget(currency_icon_label)
@@ -112,9 +106,7 @@ class TradeWidget(QFrame):
         middle_row_layout = QHBoxLayout()
         self.buyer_name_label = QLabel(f"{trade_obj.buyer_name}")
         self.stash_tab_label = QLabel(f"{trade_obj.stash_tab}")
-        self.stash_tab_label.setAlignment(
-            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
-        )
+        self.stash_tab_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
 
         middle_row_layout.addWidget(self.buyer_name_label)
         middle_row_layout.addWidget(self.stash_tab_label)
@@ -129,9 +121,7 @@ class TradeWidget(QFrame):
         initial_time_str = f"{minutes}m {seconds}s" if minutes > 0 else f"{seconds}s"
 
         self.timestamp_label = QLabel(f"{initial_time_str}")
-        self.timestamp_label.setAlignment(
-            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
-        )
+        self.timestamp_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
 
         status_timestamp_layout.addWidget(self.status_label)
         status_timestamp_layout.addStretch(1)
@@ -141,36 +131,26 @@ class TradeWidget(QFrame):
         main_layout.addSpacing(5)
 
         button_layout = QHBoxLayout()
-        self.hold_button = QPushButton("Hold")
+        self.hold_button = QPushButton("Busy")
         self.invite_button = QPushButton("Invite")
-        self.initiate_button = QPushButton("Trade")
-        self.ignore_button = QPushButton("Ignore")
-        self.complete_button = QPushButton("Complete")
+        self.trade_button = QPushButton("Trade")
+        self.dismiss_button = QPushButton("Dismiss")
+        self.finalize_button = QPushButton("Finalize")
 
         button_layout.addWidget(self.hold_button)
         button_layout.addWidget(self.invite_button)
+        button_layout.addWidget(self.trade_button)
         button_layout.addStretch(1)
-        button_layout.addWidget(self.initiate_button)
-        button_layout.addWidget(self.ignore_button)
-        button_layout.addWidget(self.complete_button)
+        button_layout.addWidget(self.dismiss_button)
+        button_layout.addWidget(self.finalize_button)
 
         main_layout.addLayout(button_layout)
 
-        _ = self.hold_button.clicked.connect(
-            lambda: self.hold_trade.emit(self.trade_id)
-        )
-        _ = self.invite_button.clicked.connect(
-            lambda: self.invite_trade.emit(self.trade_id)
-        )
-        _ = self.initiate_button.clicked.connect(
-            lambda: self.initiate_trade.emit(self.trade_id)
-        )
-        _ = self.ignore_button.clicked.connect(
-            lambda: self.ignore_trade.emit(self.trade_id)
-        )
-        _ = self.complete_button.clicked.connect(
-            lambda: self.complete_trade.emit(self.trade_id)
-        )
+        _ = self.hold_button.clicked.connect(lambda: self.hold_trade.emit(self.trade_id))
+        _ = self.invite_button.clicked.connect(lambda: self.invite_trade.emit(self.trade_id))
+        _ = self.trade_button.clicked.connect(lambda: self.initiate_trade.emit(self.trade_id))
+        _ = self.dismiss_button.clicked.connect(lambda: self.dismiss_trade.emit(self.trade_id))
+        _ = self.finalize_button.clicked.connect(lambda: self.finalize_trade.emit(self.trade_id))
 
     def _get_status_color(self, status: TradeStatus) -> str:
         """Helper to get color based on TradeStatus."""
@@ -186,7 +166,7 @@ class TradeWidget(QFrame):
             return "#00FF00"
         elif status == TradeStatus.ON_HOLD:
             return "#FFCC00"
-        elif status == TradeStatus.CANCELLED:
+        elif status == TradeStatus.DISMISSED:
             return "#FF3333"
 
     def update_status(self, new_status: TradeStatus):
@@ -199,49 +179,60 @@ class TradeWidget(QFrame):
     def _update_button_states(self):
         current_status = self._trade_obj.status
 
-        self.invite_button.setEnabled(False)
-        self.initiate_button.setEnabled(False)
-        self.hold_button.setEnabled(True)
-        self.ignore_button.setEnabled(True)
-        self.complete_button.setEnabled(False)
+        self.hold_button.hide()
+        self.invite_button.hide()
+        self.trade_button.hide()
+        self.dismiss_button.hide()
+        self.finalize_button.hide()
+
+        self.dismiss_button.show()
+        self.dismiss_button.setText("Dismiss")
 
         if current_status == TradeStatus.WAITING_FOR_INVITE:
-            self.invite_button.setEnabled(True)
-            self.initiate_button.setEnabled(False)
+            self.hold_button.show()
+            self.hold_button.setText("Busy")
+            self.invite_button.show()
             self.invite_button.setText("Invite")
-            self.initiate_button.setText("Trade")
 
         elif current_status == TradeStatus.INVITE_SENT:
-            self.invite_button.setEnabled(False)
-            self.invite_button.setText("Invited")
-            self.initiate_button.setEnabled(False)
+            self.hold_button.show()
+            self.hold_button.setText("Busy")
+            self.invite_button.show()
+            self.invite_button.setText("Re-invite")
 
         elif current_status == TradeStatus.JOINED_AREA:
-            self.invite_button.setEnabled(False)
-            self.invite_button.setText("Joined")
-            self.initiate_button.setEnabled(True)
-            self.complete_button.setEnabled(True)
+            self.hold_button.show()
+            self.hold_button.setText("Busy")
+            self.trade_button.show()
+            self.trade_button.setText("Trade")
 
         elif current_status == TradeStatus.TRADE_INITIATED:
-            self.invite_button.setEnabled(False)
-            self.initiate_button.setEnabled(False)
-            self.initiate_button.setText("Trading...")
-            self.complete_button.setEnabled(True)
+            self.hold_button.show()
+            self.hold_button.setText("Busy")
+            self.trade_button.show()
+            self.trade_button.setText("Trading...")
+            self.finalize_button.show()
 
-        elif current_status in [TradeStatus.TRADE_ACCEPTED, TradeStatus.COMPLETED]:
-            self.invite_button.setEnabled(False)
-            self.initiate_button.setEnabled(False)
-            self.hold_button.setEnabled(False)
-            self.ignore_button.setEnabled(True)
-            self.initiate_button.setText("Done")
-            self.complete_button.setEnabled(False)
+        elif current_status == TradeStatus.TRADE_ACCEPTED:
+            self.finalize_button.show()
+            self.finalize_button.setText("Finalize")
+            self.dismiss_button.show()
 
         elif current_status == TradeStatus.ON_HOLD:
-            self.invite_button.setEnabled(True)
-            self.initiate_button.setEnabled(False)
-            self.invite_button.setText("Invite (On Hold)")
-            self.hold_button.setText("Unhold")
-            self.complete_button.setEnabled(False)
+            self.hold_button.show()
+            self.hold_button.setText("Available")
+            self.invite_button.show()
+            self.invite_button.setText("Invite")
+
+        elif current_status == TradeStatus.COMPLETED:
+            self.status_label.setText("Status: <b>Completed!</b>")
+            self.dismiss_button.show()
+            self.dismiss_button.setText("Clear")
+
+        elif current_status == TradeStatus.DISMISSED:
+            self.status_label.setText("Status: <b>Cancelled</b>")
+            self.dismiss_button.show()
+            self.dismiss_button.setText("Clear")
 
     def update_elapsed_time(self, elapsed_seconds: int):
         minutes = elapsed_seconds // 60

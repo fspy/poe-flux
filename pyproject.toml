@@ -10,7 +10,6 @@ dependencies = [
   "pyinstaller (>=6.14.2,<7.0.0); python_version >= '3.13,<3.14'",
 ]
 
-
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
@@ -18,7 +17,10 @@ build-backend = "poetry.core.masonry.api"
 [tool.poetry]
 package-mode = false
 
-
 [tool.basedpyright]
 reportIncompatibleUnannotatedOverride = "error"
 reportUnannotatedClassAttribute = false
+reportUnusedCallResult = false
+
+[tool.ruff]
+line-length = 120

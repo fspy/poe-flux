@@ -17,6 +17,6 @@ class TradeStatus(Enum):
     JOINED_AREA = "Joined hideout"
     TRADE_INITIATED = "Trade initiated"
     TRADE_ACCEPTED = "Trade accepted"
-    ON_HOLD = "On hold"
+    ON_HOLD = "Busy"
     COMPLETED = "Completed"
-    CANCELLED = "Cancelled"
+    DISMISSED = "Dismissed"
