@@ -15,9 +15,7 @@ def main():
 
     if not config_file_path.exists():
         app_config.save_to_file(config_file_path)
-        print(
-            f"Warning: Config file not found at {config_file_path}. Using default settings."
-        )
+        print(f"Warning: Config file not found at {config_file_path}. Using default settings.")
 
     window = MainWindow(app_config)
     window.show()
