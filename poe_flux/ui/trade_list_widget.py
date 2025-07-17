@@ -45,6 +45,7 @@ class TradeListWidget(QWidget):
         _ = trade_widget.invite_trade.connect(self.handle_invite_trade)
         _ = trade_widget.initiate_trade.connect(self.handle_initiate_trade)
         _ = trade_widget.ignore_trade.connect(self.handle_ignore_trade)
+        _ = trade_widget.complete_trade.connect(self.handle_complete_trade)
 
         self.scroll_area_layout.addWidget(trade_widget)
         self.trades_updated.emit()
@@ -118,30 +119,26 @@ class TradeListWidget(QWidget):
                 print("No Path of Exile window found.")
                 return False
 
-            print(f"DEBUG: Found PoE window ID: {window_id}")
-
             _ = subprocess.run(["xdotool", "windowactivate", window_id], check=True)
             time.sleep(0.3)
 
             _ = subprocess.run(
                 ["xdotool", "key", "--window", window_id, "Return"], check=True
             )
-            # time.sleep(0.05)
+            time.sleep(0.02)
 
             _ = subprocess.run(
                 [
                     "xdotool",
                     "type",
-                    "--window",
-                    window_id,
                     "--clearmodifiers",
                     "--delay",
-                    "0",
+                    "2",
                     command,
                 ],
                 check=True,
             )
-            # time.sleep(0.05)
+            time.sleep(0.02)
 
             _ = subprocess.run(
                 ["xdotool", "key", "--window", window_id, "Return"], check=True
@@ -184,7 +181,7 @@ class TradeListWidget(QWidget):
     def handle_invite_trade(self, trade_id: str):
         trade = self.get_trade_obj(trade_id)
         if trade:
-            command = f"== /invite {trade.buyer_name}"
+            command = f"/invite {trade.buyer_name}"
             if self._send_command_to_poe(command):
                 self.update_trade_status(trade_id, TradeStatus.INVITE_SENT)
             else:
@@ -195,12 +192,24 @@ class TradeListWidget(QWidget):
     def handle_initiate_trade(self, trade_id: str):
         trade = self.get_trade_obj(trade_id)
         if trade:
-            command = f"== /tradewith {trade.buyer_name}"
+            command = f"/tradewith {trade.buyer_name}"
             if self._send_command_to_poe(command):
                 self.update_trade_status(trade_id, TradeStatus.TRADE_INITIATED)
             else:
                 self.status_message.emit(
                     f"Failed to send trade command for {trade.buyer_name}", 5000
+                )
+
+    def handle_complete_trade(self, trade_id: str):
+        trade = self.get_trade_obj(trade_id)
+        if trade:
+            command = f"/kick {trade.buyer_name}"
+            if self._send_command_to_poe(command):
+                self.update_trade_status(trade_id, TradeStatus.COMPLETED)
+                self.remove_trade(trade_id)
+            else:
+                self.status_message.emit(
+                    f"Failed to send kick command for {trade.buyer_name}", 5000
                 )
 
     def handle_ignore_trade(self, trade_id: str):

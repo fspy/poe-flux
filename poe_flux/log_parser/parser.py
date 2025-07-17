@@ -6,24 +6,20 @@ from poe_flux.data.models import LogEvent, TradeLogEvent
 
 TRADE_MESSAGE_PATTERN = re.compile(
     r"^(?P<timestamp>\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2}).*?"
-    + r"@From (?:<.*>\s)?(?P<buyer_name>.+?): Hi, I would like to buy your (?P<item_name>.+?) "
-    + r"listed for (?P<price>\d+) (?P<currency>.+?) in .*?"
-    + r"\(stash tab \"(?P<stash_tab>.+?); position: (?P<position>.+?)\)$"
+    + r"@From (?:<[^>]+>\s)?"
+    + r"(?P<buyer_name>[^:]+?): Hi, I would like to buy your "
+    + r"(?P<item_name>.+?) listed for (?P<price>\d+) (?P<currency>.+?) in .*?"
+    + r"\(stash tab \"(?P<stash_tab>.+?)\"; position: (?P<position>.+?)\)$"
 )
-
 PLAYER_JOINED_AREA_PATTERN = re.compile(
-    r"^(?P<timestamp>\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2}).*?"
-    + r"\[INFO Client \d+\] : (?:<player_name>.+?) has joined the area\.$"
+    r"^(?P<timestamp>\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2}).*?\[INFO Client \d+\] : (?P<player_name>.+?) has joined the area\.$"
 )
-
 TRADE_ACCEPTED_PATTERN = re.compile(
-    r"^(?P<timestamp>\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2}).*?"
-    + r"\[INFO Client \d+\] : Trade accepted\.$"
+    r"^(?P<timestamp>\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2}).*?\[INFO Client \d+\] : Trade accepted\.$"
 )
-
-REFLECTING_MIST_PATTERN = re.compile(r".*?: A Reflecting Mist has manifested nearby\.")
-NAMELESS_SEER_PATTERN = re.compile(r".*?: The Nameless Seer has appeared nearby\.")
-
+REFLECTING_MIST_PATTERN = re.compile(r".*?: A Reflecting Mist has manifested nearby\.$")
+NAMELESS_SEER_PATTERN = re.compile(r".*?: The Nameless Seer has appeared nearby\.$")
+ORIGINATOR_MEMORY_PATTERN = re.compile(r".*?Eagon Caeserius: ")
 TIMESTAMP_PREFIX_PATTERN = re.compile(
     r"^(?P<timestamp>\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2})"
 )
@@ -116,6 +112,21 @@ def parse_log_line(line: str) -> LogEvent:
         start_time = datetime.strptime(timestamp_raw, "%Y/%m/%d %H:%M:%S")
         return LogEvent(
             event_type=LogEventType.NAMELESS_SEER,
+            raw_line=line,
+            timestamp_raw=timestamp_raw,
+            start_time=start_time,
+        )
+
+    if ORIGINATOR_MEMORY_PATTERN.search(line):
+        timestamp_raw_match = TIMESTAMP_PREFIX_PATTERN.match(line)
+        timestamp_raw = (
+            timestamp_raw_match.group("timestamp")
+            if timestamp_raw_match
+            else datetime.now().strftime("%Y/%m/%d %H:%M:%S")
+        )
+        start_time = datetime.strptime(timestamp_raw, "%Y/%m/%d %H:%M:%S")
+        return LogEvent(
+            event_type=LogEventType.ORIGINATOR_MEMORY,
             raw_line=line,
             timestamp_raw=timestamp_raw,
             start_time=start_time,

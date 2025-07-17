@@ -7,6 +7,7 @@ class LogEventType(Enum):
     TRADE_ACCEPTED = "trade_accepted"
     REFLECTING_MIST = "reflecting_mist"
     NAMELESS_SEER = "nameless_seer"
+    ORIGINATOR_MEMORY = "originator_memory"
     UNKNOWN = "unknown"
 
 

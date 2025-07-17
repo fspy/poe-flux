@@ -154,4 +154,10 @@ class PoELogReader(QObject):
                     self.sound_player.play_sound(sound_file)
                     self.status_message.emit("Played 'Nameless Seer' sound.")
 
+            elif parsed_event.event_type == LogEventType.ORIGINATOR_MEMORY:
+                if self.sound_settings.enable_originator_memory_sound:
+                    sound_file = self.sound_settings.originator_memory_sound_file
+                    self.sound_player.play_sound(sound_file)
+                    self.status_message.emit("Played 'Originator Memory' sound.")
+
         self.last_position = self.file_handle.tell()

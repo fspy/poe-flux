@@ -20,8 +20,9 @@ class MainWindow(QMainWindow):
         self.app_config = app_config
 
         self.setWindowTitle("PoE Flux")
-        self.setGeometry(100, 100, 320, 650)
-        self.setMinimumHeight(300)
+        self.setGeometry(100, 100, 510, 665)
+        self.setMinimumSize(510, 665)
+        self.setMaximumSize(510, 1200)
 
         try:
             with open("assets/styles/theme.qss", "r") as f:

@@ -21,9 +21,12 @@ class PathsConfig:
 @dataclass
 class SoundConfig:
     enable_reflecting_mist_sound: bool = True
-    reflecting_mist_sound_file: Path = Path("assets/sounds/reflecting_mist.ogg")
     enable_nameless_seer_sound: bool = True
+    enable_originator_memory_sound: bool = True
+
+    reflecting_mist_sound_file: Path = Path("assets/sounds/reflecting_mist.ogg")
     nameless_seer_sound_file: Path = Path("assets/sounds/nameless_seer.ogg")
+    originator_memory_sound_file: Path = Path("assets/sounds/originator_memory.ogg")
 
 
 @dataclass
@@ -63,6 +66,7 @@ class AppConfig:
                     instance.sound.reflecting_mist_sound_file = Path(
                         sound_section["reflecting_mist_sound_file"]
                     )
+
                 if "enable_nameless_seer_sound" in sound_section:
                     instance.sound.enable_nameless_seer_sound = (
                         sound_section.getboolean("enable_nameless_seer_sound", True)
@@ -70,6 +74,15 @@ class AppConfig:
                 if "nameless_seer_sound_file" in sound_section:
                     instance.sound.nameless_seer_sound_file = Path(
                         sound_section["nameless_seer_sound_file"]
+                    )
+
+                if "enable_originator_memory_sound" in sound_section:
+                    instance.sound.enable_originator_memory_sound = (
+                        sound_section.getboolean("enable_originator_memory_sound", True)
+                    )
+                if "originator_memory_sound_file" in sound_section:
+                    instance.sound.originator_memory_sound_file = Path(
+                        sound_section["originator_memory_sound_file"]
                     )
 
             print(f"Config loaded successfully from {config_path}")
@@ -100,6 +113,12 @@ class AppConfig:
         )
         self._config_parser["sound"]["nameless_seer_sound_file"] = str(
             self.sound.nameless_seer_sound_file
+        )
+        self._config_parser["sound"]["enable_originator_memory_sound"] = str(
+            self.sound.enable_originator_memory_sound
+        )
+        self._config_parser["sound"]["originator_memory_sound_file"] = str(
+            self.sound.originator_memory_sound_file
         )
 
         try:
