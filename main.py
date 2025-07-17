@@ -7,10 +7,16 @@ from poe_flux.config.app_config import AppConfig
 from poe_flux.ui.main_window import MainWindow
 
 
+def get_resource_path(relative_path: str) -> Path:
+    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+        return Path(sys._MEIPASS) / relative_path
+    return Path(relative_path)
+
+
 def main():
     app = QApplication(sys.argv)
 
-    config_file_path = Path("config/app_config.ini")
+    config_file_path = get_resource_path("config/app_config.ini")
     app_config = AppConfig.load_from_file(config_file_path)
 
     if not config_file_path.exists():

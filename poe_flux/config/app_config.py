@@ -2,20 +2,80 @@ import configparser
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
+import platform
 
 
 @dataclass
 class PathsConfig:
-    poe_log_file: Path = (
-        Path(os.environ.get("$HOME", "/"))
-        / ".steam"
-        / "steam"
-        / "steamapps"
-        / "common"
-        / "Path of Exile"
-        / "logs"
-        / "Client.txt"
-    )
+    poe_log_file: Path = field(default_factory=Path)
+
+    def __post_init__(self):
+        if not self.poe_log_file.is_file():
+            self.poe_log_file = self._detect_poe_log_path()
+
+        if not self.poe_log_file.is_file():
+            print("Warning: Path of Exile log file not found. Using default path.")
+
+    def _detect_poe_log_path(self) -> Path:
+        """Attempts to find the Path of Exile Client.txt log file automatically."""
+        known_paths: list[Path] = []
+
+        if platform.system() == "Windows":
+            program_files = os.environ.get(
+                "ProgramFiles(x86)", os.environ.get("ProgramFiles")
+            )
+            if program_files:
+                known_paths.append(
+                    Path(program_files)
+                    / "Steam"
+                    / "steamapps"
+                    / "common"
+                    / "Path of Exile"
+                    / "logs"
+                    / "Client.txt"
+                )
+            # Standalone client
+            known_paths.append(
+                Path(os.environ.get("LOCALAPPDATA", ""))
+                / "Grinding Gear Games"
+                / "Path of Exile"
+                / "logs"
+                / "Client.txt"
+            )
+
+        elif platform.system() == "Linux":
+            home_dir = Path.home()
+            known_paths.append(
+                home_dir
+                / ".steam"
+                / "steam"
+                / "steamapps"
+                / "common"
+                / "Path of Exile"
+                / "logs"
+                / "Client.txt"
+            )
+            known_paths.append(
+                home_dir
+                / ".var"
+                / "app"
+                / "com.valvesoftware.Steam"
+                / ".steam"
+                / "steam"
+                / "steamapps"
+                / "common"
+                / "Path of Exile"
+                / "logs"
+                / "Client.txt"
+            )
+
+        for p in known_paths:
+            if p.is_file():
+                print(f"Auto-detected PoE log file: {p}")
+                return p
+
+        print("Could not auto-detect PoE log file. Returning a placeholder.")
+        return Path("NOT_FOUND_CLIENT.txt")  # Return a placeholder if not found
 
 
 @dataclass

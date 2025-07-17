@@ -2,25 +2,47 @@ import os
 from pathlib import Path
 import threading
 import subprocess
+import sys
 
 
 class SoundPlayer:
     def __init__(self):
-        self._ffplay_available = self._check_ffplay_availability()
-        if not self._ffplay_available:
-            print("SoundPlayer Warning: ffplay not found. Audio playback may not work.")
+        if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+            self._base_path = Path(sys._MEIPASS)
+        else:
+            self._base_path = Path(__file__).parent.parent.parent
 
-    def _check_ffplay_availability(self):
+        self._ffplay_path = self._find_ffplay_in_bundle()
+        if not self._ffplay_path:
+            print("SoundPlayer Warning: ffplay not found. Audio playback may not work.")
+            self._ffplay_available = False
+        else:
+            self._ffplay_available = True
+
+    def _find_ffplay_in_bundle(self) -> Path | None:
+        bundled_ffplay = self._base_path / "ffplay"
+        if sys.platform == "win32":
+            bundled_ffplay = self._base_path / "ffplay.exe"
+
+        if bundled_ffplay.is_file():
+            print(f"DEBUG: Found ffplay in bundle: {bundled_ffplay}")
+            return bundled_ffplay
+        else:
+            return self._check_ffplay_availability_in_path()
+
+    def _check_ffplay_availability_in_path(self) -> Path | None:
+        ffplay_exe = "ffplay.exe" if sys.platform == "win32" else "ffplay"
         try:
-            _ = subprocess.run(
-                ["ffplay", "-version"],
-                check=True,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-            )
-            return True
-        except (subprocess.CalledProcessError, FileNotFoundError):
-            return False
+            import shutil
+
+            ffplay_full_path = shutil.which(ffplay_exe)
+            if ffplay_full_path:
+                print(f"DEBUG: Found ffplay in system PATH: {ffplay_full_path}")
+                return Path(ffplay_full_path)
+            return None
+        except Exception as e:
+            print(f"DEBUG: Error checking ffplay in PATH: {e}")
+            return None
 
     def play_sound(self, file_path: Path):
         if not os.path.exists(file_path):
