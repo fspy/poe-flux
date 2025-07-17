@@ -1,17 +1,15 @@
 import os
-from pathlib import Path
-import threading
+import shutil
 import subprocess
 import sys
+import threading
+from pathlib import Path
+
+from poe_flux.utils.resource_utils import get_resource_path
 
 
 class SoundPlayer:
     def __init__(self):
-        if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
-            self._base_path = Path(sys._MEIPASS)
-        else:
-            self._base_path = Path(__file__).parent.parent.parent
-
         self._ffplay_path = self._find_ffplay_in_bundle()
         if not self._ffplay_path:
             print("SoundPlayer Warning: ffplay not found. Audio playback may not work.")
@@ -20,32 +18,23 @@ class SoundPlayer:
             self._ffplay_available = True
 
     def _find_ffplay_in_bundle(self) -> Path | None:
-        bundled_ffplay = self._base_path / "ffplay"
-        if sys.platform == "win32":
-            bundled_ffplay = self._base_path / "ffplay.exe"
+        ffplay_executable = "ffplay.exe" if sys.platform == "win32" else "ffplay"
+        bundled_ffplay = get_resource_path(ffplay_executable)
 
         if bundled_ffplay.is_file():
-            print(f"DEBUG: Found ffplay in bundle: {bundled_ffplay}")
             return bundled_ffplay
-        else:
-            return self._check_ffplay_availability_in_path()
 
-    def _check_ffplay_availability_in_path(self) -> Path | None:
-        ffplay_exe = "ffplay.exe" if sys.platform == "win32" else "ffplay"
-        try:
-            import shutil
+        path_ffplay = shutil.which(ffplay_executable)
+        if path_ffplay:
+            return Path(path_ffplay)
 
-            ffplay_full_path = shutil.which(ffplay_exe)
-            if ffplay_full_path:
-                print(f"DEBUG: Found ffplay in system PATH: {ffplay_full_path}")
-                return Path(ffplay_full_path)
-            return None
-        except Exception as e:
-            print(f"DEBUG: Error checking ffplay in PATH: {e}")
-            return None
+        return None
 
     def play_sound(self, file_path: Path):
-        if not os.path.exists(file_path):
+        absolute_sound_path = get_resource_path(str(file_path))
+        file_path_str = str(absolute_sound_path)
+
+        if not os.path.exists(file_path_str):
             print(f"SoundPlayer Warning: Sound file not found: {file_path}")
             return
 
@@ -57,7 +46,7 @@ class SoundPlayer:
         def _play():
             try:
                 command = [
-                    "ffplay",
+                    str(self._ffplay_path),
                     "-nodisp",
                     "-autoexit",
                     "-loglevel",
@@ -67,10 +56,13 @@ class SoundPlayer:
                 ]
                 _ = subprocess.run(command, check=True, timeout=3)
             except subprocess.TimeoutExpired:
-                print(f"SoundPlayer Warning: Playback of {file_path} timed out.")
+                print(f"SoundPlayer Error: Playback of {file_path} timed out.")
             except subprocess.CalledProcessError as e:
+                error_output = e.stderr.decode() if e.stderr else "No stderr output"
                 print(
-                    f"SoundPlayer Error: Could not play sound {file_path}: {e.stderr.strip() if e.stderr else e}"
+                    f"SoundPlayer Error: ffplay failed to play {file_path_str}. "
+                    + "Command: {' '.join(command)}. Error: {error_output.strip()}. "
+                    + "Return code: {e.returncode}"
                 )
             except Exception as e:
                 print(

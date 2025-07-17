@@ -1,16 +1,10 @@
 import sys
-from pathlib import Path
 
 from PySide6.QtWidgets import QApplication
 
 from poe_flux.config.app_config import AppConfig
 from poe_flux.ui.main_window import MainWindow
-
-
-def get_resource_path(relative_path: str) -> Path:
-    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
-        return Path(sys._MEIPASS) / relative_path
-    return Path(relative_path)
+from poe_flux.utils.resource_utils import get_resource_path
 
 
 def main():

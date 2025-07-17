@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
 
 from poe_flux.data.enums import TradeStatus
 from poe_flux.data.models import Trade
+from poe_flux.utils.resource_utils import get_resource_path
 
 
 class TradeWidget(QFrame):
@@ -33,9 +34,9 @@ class TradeWidget(QFrame):
         self.setFrameShadow(QFrame.Shadow.Plain)
         self.setLineWidth(0)
 
-        self.chaos_icon = QPixmap("assets/icons/chaos.png")
-        self.divine_icon = QPixmap("assets/icons/divine.png")
-        self.exalted_icon = QPixmap("assets/icons/exalted.png")
+        self.chaos_icon = QPixmap(get_resource_path("assets/icons/chaos.png"))
+        self.divine_icon = QPixmap(get_resource_path("assets/icons/divine.png"))
+        self.exalted_icon = QPixmap(get_resource_path("assets/icons/exalted.png"))
 
         self.init_ui()
         self.update_status(self._trade_obj.status)

@@ -12,6 +12,7 @@ from poe_flux.data.enums import LogEventType, TradeStatus
 from poe_flux.data.models import LogEvent, Trade
 from poe_flux.log_parser.parser import PLAYER_JOINED_AREA_PATTERN
 from poe_flux.ui.trade_list_widget import TradeListWidget
+from poe_flux.utils.resource_utils import get_resource_path
 
 
 class MainWindow(QMainWindow):
@@ -24,8 +25,9 @@ class MainWindow(QMainWindow):
         self.setMinimumSize(510, 665)
         self.setMaximumSize(510, 1200)
 
+        styles_file_path = get_resource_path("assets/styles/theme.qss")
         try:
-            with open("assets/styles/theme.qss", "r") as f:
+            with open(styles_file_path, "r") as f:
                 self.setStyleSheet(f.read())
         except FileNotFoundError:
             print("[Warning] Theme stylesheet not found. Using default styles.")
